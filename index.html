@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Play & Earn - ফ্রি ইনকাম</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* বেসিক রিসেট */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Hind Siliguri', sans-serif; }
+
+        body {
+            background-color: #dfe6e9; /* পিসিতে ব্যাকগ্রাউন্ড কালার */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* মেইন অ্যাপ কন্টেইনার */
+        .app-container {
+            width: 100%;
+            max-width: 500px; /* মোবাইলের সাইজ ঠিক রাখার জন্য */
+            background: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 40px rgba(0,0,0,0.15);
+            position: relative;
+        }
+
+        /* পিসিতে যাতে একটু সুন্দর দেখায় (বর্ডার রাডিয়াস) */
+        @media (min-width: 501px) {
+            .app-container {
+                min-height: 90vh;
+                height: auto;
+                border-radius: 20px;
+                overflow: hidden;
+            }
+        }
+
+        /* --- স্লাইডার সেকশন (16:9 Ratio) --- */
+        .slider-box {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #000;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 4px solid #ff4757; /* নিচে লাল বর্ডার */
+        }
+
+        .slide-img {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0; left: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+        .slide-img.active { opacity: 1; }
+
+        /* --- টেক্সট এরিয়া --- */
+        .info-box {
+            padding: 25px 20px;
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center; /* লেখাগুলো মাঝখানে থাকবে */
+            align-items: center;
+            background: linear-gradient(to bottom, #ffffff 0%, #f7f1e3 100%);
+        }
+
+        /* হেডলাইন ডিজাইন */
+        h1 {
+            font-size: 32px; /* অনেক বড় ফন্ট */
+            line-height: 1.2;
+            color: #2f3542;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+        
+        h1 span { color: #ff4757; } /* লাল হাইলাইট */
+
+        /* সাব-টেক্সট ডিজাইন */
+        .highlight-text {
+            background: #ffeaa7;
+            color: #d35400;
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: inline-block;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .description {
+            color: #57606f;
+            font-size: 17px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        /* --- বিশাল বাটন ডিজাইন --- */
+        .action-area {
+            width: 100%;
+            padding: 0 10px 40px 10px; /* নিচে জায়গা */
+            text-align: center;
+        }
+
+        .big-play-btn {
+            display: block;
+            width: 100%;
+            background: linear-gradient(45deg, #ff0000, #ff4757); /* কড়া লাল গ্রাডিয়েন্ট */
+            color: #fff;
+            font-size: 30px; /* বিশাল ফন্ট */
+            font-weight: 800;
+            text-decoration: none;
+            padding: 20px 0;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(255, 71, 87, 0.5);
+            border: 3px solid #ffffff;
+            position: relative;
+            overflow: hidden;
+            animation: pulse-big 1.2s infinite alternate;
+            cursor: pointer;
+        }
+
+        /* বাটনের নিচে ছোট লেখা */
+        .secure-text {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #2ed573;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        /* এনিমেশন */
+        @keyframes pulse-big {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7); }
+            100% { transform: scale(1.03); box-shadow: 0 0 20px 10px rgba(255, 71, 87, 0); }
+        }
+
+        /* গ্লিটার ইফেক্ট */
+        .big-play-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(120deg, transparent, rgba(255,255,255,0.6), transparent);
+            animation: shine-fast 2.5s infinite;
+        }
+
+        @keyframes shine-fast {
+            0% { left: -100%; }
+            20% { left: 100%; }
+            100% { left: 100%; }
+        }
+
+        /* লোডার */
+        #loader {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; display: flex; justify-content: center; align-items: center; z-index: 50;
+        }
+        .spinner {
+            width: 50px; height: 50px; border: 5px solid #f3f3f3;
+            border-top: 5px solid #ff4757; border-radius: 50%; animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div id="loader"><div class="spinner"></div></div>
+
+        <div class="slider-box" id="slider-wrapper">
+            </div>
+
+        <div class="info-box">
+            <h1 id="mainTitle">লুডু খেলে ইনকাম <br> <span>সম্পূর্ণ ফ্রিতে!</span></h1>
+            
+            <div class="highlight-text" id="subTitle">💰 কোনো টাকা লাগবে না 💰</div>
+            
+            <p class="description" id="descText">
+                বিনা বিনিয়োগে গেম খেলুন এবং প্রতিদিন ৫০০-১০০০ টাকা ইনকাম করুন। পেমেন্ট ১০০% গ্যারান্টি।
+            </p>
+        </div>
+
+        <div class="action-area">
+            <a href="#" id="dynamicLink" class="big-play-btn">
+                এখনই খেলুন 🎮
+            </a>
+            <div class="secure-text">
+                🔒 ১০০% নিরাপদ ও ফ্রি
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Firebase Config (তোমার কনফিগারেশন)
+        const firebaseConfig = {
+            apiKey: "AIzaSyApBDj7BzjXbWl39OgHv0tkUn5RlMEteP4",
+            authDomain: "game-896c7.firebaseapp.com",
+            databaseURL: "https://game-896c7-default-rtdb.firebaseio.com",
+            projectId: "game-896c7",
+            storageBucket: "game-896c7.firebasestorage.app",
+            messagingSenderId: "311665705169",
+            appId: "1:311665705169:web:c1d77af8d2d13f4b1185f0",
+            measurementId: "G-FC441PD8BZ"
+        };
+
+        // Initialize Firebase
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.database();
+
+        // Elements
+        const linkBtn = document.getElementById('dynamicLink');
+        const sliderDiv = document.getElementById('slider-wrapper');
+        const loader = document.getElementById('loader');
+        
+        // Text Elements
+        const mainTitle = document.getElementById('mainTitle');
+        const subTitle = document.getElementById('subTitle');
+        const descText = document.getElementById('descText');
+
+        // Realtime Data Load
+        db.ref('siteSettings').on('value', (snapshot) => {
+            const data = snapshot.val();
+
+            if (data) {
+                // ১. লিংক আপডেট
+                if (data.btnLink) linkBtn.href = data.btnLink;
+
+                // ২. স্লাইডার আপডেট
+                if (data.images && Array.isArray(data.images)) {
+                    loadImages(data.images);
+                }
+                
+                // ৩. টেক্সট আপডেট (নতুন ফিচার)
+                if(data.title) mainTitle.innerHTML = data.title;
+                if(data.subTitle) subTitle.innerHTML = data.subTitle;
+                if(data.description) descText.innerHTML = data.description;
+            }
+            // লোডার বন্ধ
+            loader.style.display = 'none';
+        });
+
+        // স্লাইডার লজিক
+        let currentIndex = 0;
+        let sliderInterval;
+
+        function loadImages(images) {
+            sliderDiv.innerHTML = ''; // আগের ইমেজ পরিষ্কার করা
+            
+            images.forEach((url, index) => {
+                const div = document.createElement('div');
+                div.className = index === 0 ? 'slide-img active' : 'slide-img';
+                div.style.backgroundImage = `url('${url}')`;
+                sliderDiv.appendChild(div);
+            });
+
+            // টাইমার সেট করা
+            if (sliderInterval) clearInterval(sliderInterval);
+            
+            const slides = document.querySelectorAll('.slide-img');
+            if (slides.length > 1) {
+                sliderInterval = setInterval(() => {
+                    slides[currentIndex].classList.remove('active');
+                    currentIndex = (currentIndex + 1) % slides.length;
+                    slides[currentIndex].classList.add('active');
+                }, 3000); // প্রতি ৩ সেকেন্ডে চেঞ্জ হবে
+            }
+        }
+    </script>
+</body>
+</html>
